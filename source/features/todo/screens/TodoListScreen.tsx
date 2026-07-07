@@ -94,9 +94,9 @@ export const TodoListScreen = () => {
 
       {/* Floating Action Button (FAB) */}
       <Pressable
-        className="absolute bottom-[32px] right-[24px] w-[60px] h-[60px] rounded-full justify-center items-center shadow-lg"
+        className="absolute bottom-[32px] right-[24px] w-[60px] h-[60px] rounded-full justify-center items-center shadow-lg bg-blue-500"
         style={({ pressed }) => [
-          { backgroundColor: colors.primary, elevation: 5 },
+          { elevation: 5 },
           pressed && { opacity: 0.8, transform: [{ scale: 0.95 }] }
         ]}
         onPress={handleNavigateToCreate}
