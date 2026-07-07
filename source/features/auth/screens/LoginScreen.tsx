@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, StyleSheet, KeyboardAvoidingView, Platform, Alert, ScrollView } from 'react-native';
+import { View, KeyboardAvoidingView, Platform, Alert, ScrollView } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -8,7 +8,6 @@ import { Text, Button, ControlledInput, Checkbox } from "@/source/shared/compone
 import { useLoginMutation } from '../queries/auth.queries';
 import { useTheme } from '@/source/features/theme/hooks/useTheme';
 import { ROUTES } from '@/source/shared/constants/routes';
-import { UI } from '@/source/shared/constants/ui';
 import { secureStorage } from '@/source/services/secureStorage';
 
 const loginSchema = z.object({
@@ -52,16 +51,17 @@ export const LoginScreen = () => {
 
   return (
     <KeyboardAvoidingView
-      style={[styles.container, { backgroundColor: colors.background }]}
+      className="flex-1"
+      style={{ backgroundColor: colors.background }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        <View style={styles.header}>
+      <ScrollView contentContainerClassName="p-[20px] flex-grow justify-center" keyboardShouldPersistTaps="handled">
+        <View className="mb-[20px] gap-[6px]">
           <Text variant="displaySm" weight="bold">Welcome Back</Text>
           <Text variant="md" color="#8E8E93">Sign in to continue.</Text>
         </View>
 
-        <View style={styles.form}>
+        <View className="gap-[16px]">
           <ControlledInput
             control={control}
             name="email"
@@ -85,12 +85,12 @@ export const LoginScreen = () => {
                 checked={!!value}
                 onCheckedChange={onChange}
                 label="Remember Me"
-                style={styles.checkboxContainer}
+                className="-mt-[6px] mb-[6px]"
               />
             )}
           />
 
-          <View style={styles.footer}>
+          <View className="mt-[12px] gap-[12px]">
             <Button
               onPress={handleSubmit(onSubmit)}
               disabled={isLoggingIn}
@@ -103,7 +103,7 @@ export const LoginScreen = () => {
               disabled={isLoggingIn}
               variant="ghost"
               label="Don't have an account? Sign Up"
-              style={styles.registerButton}
+              className="mt-[6px]"
             />
           </View>
         </View>
@@ -111,32 +111,3 @@ export const LoginScreen = () => {
     </KeyboardAvoidingView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: UI.spacing.xl,
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-  header: {
-    marginBottom: UI.spacing.xl,
-    gap: UI.spacing.xs,
-  },
-  form: {
-    gap: UI.spacing.lg,
-  },
-  checkboxContainer: {
-    marginTop: -UI.spacing.xs,
-    marginBottom: UI.spacing.xs,
-  },
-  footer: {
-    marginTop: UI.spacing.md,
-    gap: UI.spacing.md,
-  },
-  registerButton: {
-    marginTop: UI.spacing.xs,
-  }
-});

@@ -1,8 +1,8 @@
 import React, { memo, useCallback } from "react";
-import { Pressable, PressableProps, ViewStyle, ActivityIndicator, StyleProp } from "react-native";
+import { Pressable, PressableProps, ActivityIndicator } from "react-native";
 import { Text } from "../Text";
 import { useTheme } from "@/source/features/theme/hooks/useTheme";
-import { createStyles } from "./Button.styles";
+import { cn } from "@/source/shared/utils/cn";
 
 export interface ButtonProps extends Omit<PressableProps, 'style'> {
     label: string;
@@ -12,7 +12,7 @@ export interface ButtonProps extends Omit<PressableProps, 'style'> {
     leftIcon?: React.ReactNode;
     rightIcon?: React.ReactNode;
     fullWidth?: boolean;
-    style?: StyleProp<ViewStyle>;
+    className?: string;
 }
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -27,12 +27,11 @@ export const Button = memo<ButtonProps>(({
     rightIcon,
     fullWidth = false,
     disabled,
-    style,
+    className,
     onPress,
     ...rest
 }) => {
     const { colors } = useTheme();
-    const styles = createStyles(colors);
 
     const isDisabled = disabled || loading;
 
@@ -49,17 +48,36 @@ export const Button = memo<ButtonProps>(({
         return 'text'; 
     };
 
+    const baseClasses = "flex-row items-center justify-center rounded-pill gap-sm border-[1.5px] border-transparent";
+    
+    const sizeClasses = {
+        sm: "h-[36px] px-[12px]",
+        md: "h-[44px] px-[16px]",
+        lg: "h-[52px] px-[20px]",
+    };
+
+    const stateClasses = [
+        isDisabled && "opacity-40",
+        fullWidth && "w-full"
+    ];
+
     return (
         <Pressable
-            style={({ pressed }) => [
-                styles.base,
-                styles[variant],
-                styles[size],
-                fullWidth && styles.fullWidth,
-                isDisabled && styles.disabled,
-                pressed && !isDisabled && styles.pressed,
-                style,
-            ]}
+            className={cn(baseClasses, sizeClasses[size], stateClasses, className)}
+            style={({ pressed }) => {
+                const dynamicStyle: any = {
+                    opacity: pressed && !isDisabled ? 0.8 : (isDisabled ? 0.4 : 1)
+                };
+
+                if (variant === 'primary') dynamicStyle.backgroundColor = colors.primary;
+                else if (variant === 'secondary') {
+                    dynamicStyle.backgroundColor = colors.card;
+                    dynamicStyle.borderColor = colors.border;
+                }
+                else if (variant === 'danger') dynamicStyle.backgroundColor = colors.notification;
+
+                return dynamicStyle;
+            }}
             onPress={handlePress}
             disabled={isDisabled}
             accessibilityRole="button"

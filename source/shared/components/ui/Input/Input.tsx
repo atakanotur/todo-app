@@ -3,7 +3,7 @@ import React, { forwardRef, useCallback, useState } from 'react'
 import { Pressable, TextInput, TextInputProps, View, ViewStyle } from 'react-native'
 import { Text } from '../Text'
 import { useTheme } from '@/source/features/theme/hooks/useTheme'
-import { createStyles } from './Input.styles'
+import { cn } from '@/source/shared/utils/cn'
 
 export interface InputProps extends TextInputProps {
     label?: string
@@ -12,8 +12,9 @@ export interface InputProps extends TextInputProps {
     leftIcon?: React.ReactNode
     rightIcon?: React.ReactNode
     onRightIconPress?: () => void
-    containerStyle?: ViewStyle
+    containerClassName?: string
     required?: boolean
+    className?: string
 }
 
 export const Input = memo(forwardRef<TextInput, InputProps>(
@@ -25,18 +26,18 @@ export const Input = memo(forwardRef<TextInput, InputProps>(
             leftIcon,
             rightIcon,
             onRightIconPress,
-            containerStyle,
+            containerClassName,
             required = false,
             editable = true,
             onFocus,
             onBlur,
             style,
+            className,
             ...rest
         },
         ref
     ) => {
         const { colors } = useTheme();
-        const styles = createStyles(colors);
         const [isFocused, setIsFocused] = useState(false)
 
         const handleFocus = useCallback(
@@ -57,8 +58,14 @@ export const Input = memo(forwardRef<TextInput, InputProps>(
 
         const hasError = Boolean(error)
 
+        const wrapperClasses = "gap-[6px]";
+        
+        const containerBaseClasses = "flex-row items-center border-[1.5px] rounded-[10px] min-h-[48px]";
+
+        const inputBaseClasses = "flex-1 text-[16px] px-[14px] py-[12px]";
+
         return (
-            <View style={[styles.wrapper, containerStyle]}>
+            <View className={cn(wrapperClasses, containerClassName)}>
                 {label && (
                     <Text variant="sm" weight="medium" color="text">
                         {label}
@@ -67,23 +74,26 @@ export const Input = memo(forwardRef<TextInput, InputProps>(
                 )}
 
                 <View
-                    style={[
-                        styles.inputContainer,
-                        isFocused && styles.inputFocused,
-                        hasError && styles.inputError,
-                        !editable && styles.inputDisabled,
-                    ]}
+                    className={cn(
+                        containerBaseClasses,
+                        !editable && "opacity-40"
+                    )}
+                    style={{
+                        backgroundColor: !editable ? colors.border : (isFocused ? colors.background : colors.card),
+                        borderColor: hasError ? colors.notification : (isFocused ? colors.primary : colors.border)
+                    }}
                 >
-                    {leftIcon && <View style={styles.iconLeft}>{leftIcon}</View>}
+                    {leftIcon && <View className="pl-[12px]">{leftIcon}</View>}
 
                     <TextInput
                         ref={ref}
-                        style={[
-                            styles.input,
-                            leftIcon ? styles.inputWithLeftIcon : undefined,
-                            rightIcon ? styles.inputWithRightIcon : undefined,
-                            style
-                        ]}
+                        className={cn(
+                            inputBaseClasses,
+                            leftIcon && "pl-[8px]",
+                            rightIcon && "pr-[8px]",
+                            className
+                        )}
+                        style={[{ color: colors.text }, style as any]}
                         placeholderTextColor={colors.border}
                         editable={editable}
                         onFocus={handleFocus}
@@ -96,7 +106,7 @@ export const Input = memo(forwardRef<TextInput, InputProps>(
 
                     {rightIcon && (
                         <Pressable
-                            style={styles.iconRight}
+                            className="pr-[12px]"
                             onPress={onRightIconPress}
                             hitSlop={8}
                             accessibilityRole={onRightIconPress ? 'button' : 'none'}

@@ -1,36 +1,21 @@
 import React, { memo } from "react";
-import { Text as RNText, TextProps as RNTextProps, TextStyle } from "react-native";
+import { Text as RNText, TextProps as RNTextProps } from "react-native";
 import { useTheme } from "@/source/features/theme/hooks/useTheme";
-import { UI } from "@/source/shared/constants/ui";
 import { ColorPalette } from "@/source/features/theme/types/theme.types";
-import { createStyles } from "./Text.styles";
+import { cn } from "@/source/shared/utils/cn";
 
 export interface TextProps extends RNTextProps {
-    /**
-     * Typography variant based on UI.fontSize constants
-     * @default 'md'
-     */
-    variant?: keyof typeof UI.fontSize;
-    /**
-     * Font weight based on UI.fontWeight constants
-     * @default 'regular'
-     */
-    weight?: keyof typeof UI.fontWeight;
-    /**
-     * Color from the active theme palette
-     * @default 'text'
-     */
+    variant?: 'xxxs' | 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl' | 'displaySm' | 'displayMd' | 'displayLg';
+    weight?: 'light' | 'regular' | 'medium' | 'semibold' | 'bold' | 'heavy';
     color?: keyof ColorPalette | string;
-    /**
-     * Text alignment
-     * @default 'auto'
-     */
-    align?: TextStyle['textAlign'];
+    align?: 'auto' | 'left' | 'right' | 'center' | 'justify';
+    className?: string;
 }
 
 export const Text = memo<TextProps>(({
     children,
     style,
+    className,
     variant = 'md',
     weight = 'regular',
     color = 'text',
@@ -38,23 +23,57 @@ export const Text = memo<TextProps>(({
     ...rest
 }) => {
     const { colors } = useTheme();
-    const styles = createStyles(colors);
 
-    // Fallback logic for color in case a direct string is passed instead of theme key
     const textColor = Object.keys(colors).includes(color as string) 
       ? colors[color as keyof ColorPalette] 
       : color as string;
 
-    const customStyles: TextStyle = {
-        fontSize: UI.fontSize[variant],
-        fontWeight: UI.fontWeight[weight],
-        color: textColor,
-        textAlign: align,
+    const variantClasses = {
+        'xxxs': 'text-xxxs',
+        'xxs': 'text-xxs',
+        'xs': 'text-xs',
+        'sm': 'text-sm',
+        'md': 'text-md',
+        'lg': 'text-lg',
+        'xl': 'text-xl',
+        'xxl': 'text-xxl',
+        'xxxl': 'text-xxxl',
+        'displaySm': 'text-displaySm',
+        'displayMd': 'text-displayMd',
+        'displayLg': 'text-displayLg',
+    };
+
+    const weightClasses = {
+        'light': 'font-light',
+        'regular': 'font-regular',
+        'medium': 'font-medium',
+        'semibold': 'font-semibold',
+        'bold': 'font-bold',
+        'heavy': 'font-heavy',
+    };
+
+    const alignClasses = {
+        'auto': '',
+        'left': 'text-left',
+        'right': 'text-right',
+        'center': 'text-center',
+        'justify': 'text-justify',
     };
 
     return (
-        <RNText style={[styles.text, customStyles, style]} {...rest}>
+        <RNText 
+            className={cn(
+                variantClasses[variant],
+                weightClasses[weight],
+                alignClasses[align],
+                className
+            )}
+            style={[{ color: textColor }, style]}
+            {...rest}
+        >
             {children}
         </RNText>
     )
 })
+
+Text.displayName = 'Text';

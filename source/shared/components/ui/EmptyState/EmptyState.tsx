@@ -4,21 +4,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../Text';
 import { Button } from '../Button';
 import { useTheme } from '@/source/features/theme/hooks/useTheme';
-import { styles } from './EmptyState.styles';
+import { cn } from '@/source/shared/utils/cn';
 
 export interface EmptyStateProps extends ViewProps {
-  /**
-   * Ionicons icon name to display
-   * @default 'document-text-outline'
-   */
   icon?: keyof typeof Ionicons.glyphMap;
   title: string;
   description?: string;
-  /**
-   * If provided along with onAction, renders a call-to-action button
-   */
   actionLabel?: string;
   onAction?: () => void;
+  className?: string;
 }
 
 export const EmptyState = memo<EmptyStateProps>(({
@@ -28,20 +22,20 @@ export const EmptyState = memo<EmptyStateProps>(({
   actionLabel,
   onAction,
   style,
+  className,
   ...rest
 }) => {
-  const { colors, isDark } = useTheme();
+  const { isDark } = useTheme();
   
-  // Use a subtle color for the icon and description text
   const mutedColor = isDark ? '#8E8E93' : '#8E8E93';
 
   return (
-    <View style={[styles.container, style]} {...rest}>
-      <View style={styles.iconContainer}>
+    <View className={cn("flex-1 items-center justify-center p-[20px] gap-[12px]", className)} style={style as any} {...rest}>
+      <View className="mb-[8px]">
         <Ionicons name={icon} size={64} color={mutedColor} />
       </View>
       
-      <View style={styles.textContainer}>
+      <View className="items-center gap-[6px]">
         <Text variant="xl" weight="bold" align="center">
           {title}
         </Text>
@@ -53,7 +47,7 @@ export const EmptyState = memo<EmptyStateProps>(({
       </View>
 
       {actionLabel && onAction && (
-        <View style={styles.buttonContainer}>
+        <View className="mt-[16px]">
           <Button 
             label={actionLabel} 
             onPress={onAction} 

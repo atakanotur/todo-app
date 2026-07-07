@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Alert } from 'react-native';
+import { View, ScrollView, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -7,7 +7,6 @@ import { useRouter } from 'expo-router';
 import { useRegisterMutation } from '../queries/auth.queries';
 import { Button, Text, ControlledInput } from '@/source/shared/components/ui';
 import { useTheme } from '@/source/features/theme/hooks/useTheme';
-import { UI } from '@/source/shared/constants/ui';
 import { ROUTES } from '@/source/shared/constants/routes';
 
 const registerSchema = z.object({
@@ -53,16 +52,17 @@ export const RegisterScreen = () => {
 
   return (
     <KeyboardAvoidingView
-      style={[styles.container, { backgroundColor: colors.background }]}
+      className="flex-1"
+      style={{ backgroundColor: colors.background }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        <View style={styles.header}>
+      <ScrollView contentContainerClassName="p-[20px] flex-grow justify-center" keyboardShouldPersistTaps="handled">
+        <View className="mb-[20px] gap-[6px]">
           <Text variant="displaySm" weight="bold">Create Account</Text>
           <Text variant="md" color="#8E8E93">Fill the form to join us.</Text>
         </View>
 
-        <View style={styles.form}>
+        <View className="gap-[16px] mb-[20px]">
           <ControlledInput
             control={control}
             name="firstName"
@@ -99,7 +99,7 @@ export const RegisterScreen = () => {
           />
         </View>
 
-        <View style={styles.footer}>
+        <View className="gap-[12px]">
           <Button
             label="Sign Up"
             onPress={handleSubmit(onSubmit)}
@@ -110,35 +110,10 @@ export const RegisterScreen = () => {
             label="Already have an account? Login"
             variant="ghost"
             onPress={() => router.back()}
-            style={styles.loginButton}
+            className="mt-[8px]"
           />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: UI.spacing.xl,
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-  header: {
-    marginBottom: UI.spacing.xl,
-    gap: UI.spacing.xs,
-  },
-  form: {
-    gap: UI.spacing.lg,
-    marginBottom: UI.spacing.xl,
-  },
-  footer: {
-    gap: UI.spacing.md,
-  },
-  loginButton: {
-    marginTop: UI.spacing.sm,
-  }
-});

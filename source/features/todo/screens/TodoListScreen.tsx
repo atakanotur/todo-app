@@ -1,51 +1,36 @@
 import React, { useCallback } from 'react';
-import { View, FlatList, StyleSheet, ActivityIndicator, RefreshControl, Pressable } from 'react-native';
+import { View, FlatList, ActivityIndicator, RefreshControl, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useTodos, useUpdateTodo, useDeleteTodo } from '../queries/todo.queries';
+import { useTodos } from '../queries/todo.queries';
 import { useTodoStore } from '../store/todo.store';
 import { TodoItem } from '../components/TodoItem';
 import { Todo } from '../types/todo.types';
 import { EmptyState, Input, Text } from '@/source/shared/components/ui';
 import { useTheme } from '@/source/features/theme/hooks/useTheme';
-import { UI } from '@/source/shared/constants/ui';
 import { Ionicons } from '@expo/vector-icons';
 import { ROUTES } from '@/source/shared/constants/routes';
 import { Screen } from '@/source/shared/components/layout';
+import { usePullToRefresh } from '../hooks/usePullToRefresh';
 
 export const TodoListScreen = () => {
   const { colors } = useTheme();
   const router = useRouter();
 
-  const { data: filteredTodos = [], isLoading, isRefetching, refetch } = useTodos();
+  const { data: filteredTodos = [], isLoading, refetch, isRefetching } = useTodos();
+  const { isRefreshing, onRefresh } = usePullToRefresh(refetch);
+
   const searchQuery = useTodoStore((state) => state.searchQuery);
   const setSearchQuery = useTodoStore((state) => state.setSearchQuery);
 
-  const updateTodo = useUpdateTodo();
-  const deleteTodo = useDeleteTodo();
-
-  const handleToggleComplete = useCallback((id: string, checked: boolean) => {
-    updateTodo.mutate({
-      id,
-      data: { completed: checked },
-    });
-  }, [updateTodo]);
-
-  const handleDelete = useCallback((id: string) => {
-    deleteTodo.mutate(id);
-  }, [deleteTodo]);
-
-  const isPending = updateTodo.isPending || deleteTodo.isPending;
+  const handleNavigateToCreate = useCallback(() => {
+    router.push(ROUTES.PROTECTED.CREATE_TODO as any);
+  }, [router]);
 
   const keyExtractor = useCallback((item: Todo) => item.id.toString(), []);
 
   const renderItem = useCallback(({ item }: { item: Todo }) => (
-    <TodoItem
-      todo={item}
-      onToggleComplete={handleToggleComplete}
-      onDelete={handleDelete}
-      disabled={isPending}
-    />
-  ), [handleToggleComplete, handleDelete, isPending]);
+    <TodoItem todo={item} />
+  ), []);
 
   const getItemLayout = useCallback((_: any, index: number) => ({
     length: 72,
@@ -55,15 +40,15 @@ export const TodoListScreen = () => {
 
   if (isLoading && !isRefetching) {
     return (
-      <View style={[styles.center, { backgroundColor: colors.background }]}>
+      <View className="flex-1 justify-center items-center" style={{ backgroundColor: colors.background }}>
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
   return (
-    <Screen style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={styles.header}>
+    <Screen className="flex-1" style={{ backgroundColor: colors.background }}>
+      <View className="p-[20px] pb-[8px]">
         <Text variant="displaySm" weight="bold">Görevlerim</Text>
 
         <Input
@@ -71,7 +56,7 @@ export const TodoListScreen = () => {
           value={searchQuery}
           onChangeText={setSearchQuery}
           leftIcon={<Ionicons name="search" size={20} color={colors.border} />}
-          containerStyle={{ marginTop: UI.spacing.md }}
+          containerClassName="mt-[16px]"
         />
       </View>
 
@@ -84,11 +69,11 @@ export const TodoListScreen = () => {
         maxToRenderPerBatch={10}
         windowSize={5}
         removeClippedSubviews={true}
-        contentContainerStyle={styles.listContent}
+        contentContainerClassName="p-[20px] pb-[100px] flex-grow"
         refreshControl={
           <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={refetch}
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
             tintColor={colors.primary}
           />
         }
@@ -102,19 +87,19 @@ export const TodoListScreen = () => {
                 : "Harika! Şu an için planlanmış bir göreviniz bulunmuyor."
             }
             actionLabel={!searchQuery ? "Yeni Görev Ekle" : undefined}
-            onAction={() => router.push(ROUTES.PROTECTED.CREATE_TODO as any)}
+            onAction={handleNavigateToCreate}
           />
         }
       />
 
       {/* Floating Action Button (FAB) */}
       <Pressable
+        className="absolute bottom-[32px] right-[24px] w-[60px] h-[60px] rounded-full justify-center items-center shadow-lg"
         style={({ pressed }) => [
-          styles.fab,
-          { backgroundColor: colors.primary },
+          { backgroundColor: colors.primary, elevation: 5 },
           pressed && { opacity: 0.8, transform: [{ scale: 0.95 }] }
         ]}
-        onPress={() => router.push(ROUTES.PROTECTED.CREATE_TODO as any)}
+        onPress={handleNavigateToCreate}
         accessibilityRole="button"
         accessibilityLabel="Yeni Görev Ekle"
       >
@@ -123,38 +108,3 @@ export const TodoListScreen = () => {
     </Screen>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  header: {
-    padding: UI.spacing.lg,
-    paddingBottom: UI.spacing.sm,
-  },
-  listContent: {
-    padding: UI.spacing.lg,
-    paddingBottom: 100,
-    flexGrow: 1,
-  },
-  fab: {
-    position: 'absolute',
-    bottom: 32,
-    right: 24,
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
-  }
-});

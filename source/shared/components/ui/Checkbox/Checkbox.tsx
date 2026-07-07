@@ -1,9 +1,9 @@
 import React, { memo } from 'react';
-import { Pressable, PressableProps, View, StyleProp, ViewStyle } from 'react-native';
+import { Pressable, PressableProps, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/source/features/theme/hooks/useTheme';
 import { Text } from '../Text';
-import { createStyles } from './Checkbox.styles';
+import { cn } from '@/source/shared/utils/cn';
 
 export interface CheckboxProps extends Omit<PressableProps, 'style'> {
   checked: boolean;
@@ -11,7 +11,8 @@ export interface CheckboxProps extends Omit<PressableProps, 'style'> {
   label?: string;
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
-  style?: StyleProp<ViewStyle>;
+  className?: string;
+  style?: import('react-native').StyleProp<import('react-native').ViewStyle>;
 }
 
 export const Checkbox = memo<CheckboxProps>(({
@@ -20,11 +21,11 @@ export const Checkbox = memo<CheckboxProps>(({
   label,
   size = 'md',
   disabled = false,
+  className,
   style,
   ...rest
 }) => {
   const { colors } = useTheme();
-  const styles = createStyles(colors);
 
   const iconSizes = {
     sm: 14,
@@ -32,9 +33,19 @@ export const Checkbox = memo<CheckboxProps>(({
     lg: 22,
   };
 
+  const containerClasses = "flex-row items-center gap-[8px]";
+  const boxBaseClasses = "items-center justify-center border-[2px] rounded-[6px]";
+  
+  const boxSizeClasses = {
+    sm: "w-[20px] h-[20px]",
+    md: "w-[24px] h-[24px]",
+    lg: "w-[28px] h-[28px]",
+  };
+
   return (
     <Pressable
-      style={[styles.container, disabled && styles.disabled, style]}
+      className={cn(containerClasses, disabled && "opacity-40", className)}
+      style={style as any}
       onPress={() => !disabled && onCheckedChange(!checked)}
       disabled={disabled}
       accessibilityRole="checkbox"
@@ -42,11 +53,13 @@ export const Checkbox = memo<CheckboxProps>(({
       hitSlop={8}
       {...rest}
     >
-      <View style={[
-        styles.box, 
-        styles[`box_${size}`],
-        checked ? styles.boxChecked : styles.boxUnchecked
-      ]}>
+      <View 
+        className={cn(boxBaseClasses, boxSizeClasses[size])}
+        style={{
+            backgroundColor: checked ? colors.primary : 'transparent',
+            borderColor: checked ? colors.primary : colors.border
+        }}
+      >
         {checked && (
            <Ionicons name="checkmark" size={iconSizes[size]} color="#FFFFFF" />
         )}
