@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Todo App",
-    "scheme": "my-flexible-expo-project",
+    "scheme": "todo-app",
     "slug": "todo-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -27,11 +27,13 @@
       "package": "com.atakanotur.todoapp"
     },
     "web": {
+      "bundler": "metro",
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-font"
     ]
   }
 }

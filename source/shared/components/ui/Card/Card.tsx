@@ -1,51 +1,49 @@
 import React, { memo } from 'react';
-import { View, ViewProps, Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
+import { View, ViewProps, Pressable, PressableProps } from 'react-native';
 import { useTheme } from '@/source/features/theme/hooks/useTheme';
-import { createStyles } from './Card.styles';
+import { cn } from '@/source/shared/utils/cn';
 
 export interface CardProps extends ViewProps {
   children: React.ReactNode;
-  /**
-   * Shadow intensity based on UI constants. Default is 'none' for a flat UI.
-   * @default 'none'
-   */
   shadow?: 'none' | 'sm' | 'md' | 'lg';
-  /**
-   * If provided, the card will be interactive (Pressable)
-   */
   onPress?: PressableProps['onPress'];
-  /**
-   * Disables the interaction and adds opacity
-   */
   disabled?: boolean;
+  className?: string;
 }
 
 export const Card = memo<CardProps>(({
   children,
   style,
+  className,
   shadow = 'none',
   onPress,
   disabled = false,
   ...rest
 }) => {
   const { colors } = useTheme();
-  const styles = createStyles(colors);
 
-  const shadowKey = shadow !== 'none' ? `shadow${shadow.charAt(0).toUpperCase() + shadow.slice(1)}` : null;
+  const shadowClasses = {
+    none: "",
+    sm: "shadow-sm",
+    md: "shadow-md",
+    lg: "shadow-lg",
+  };
 
-  const cardStyle: StyleProp<ViewStyle> = [
-    styles.card,
-    shadowKey && styles[shadowKey as keyof typeof styles],
-    disabled && { opacity: 0.6 },
-    style,
-  ];
+  const baseClasses = "rounded-[16px] p-[16px] gap-[12px] border-[0.5px]";
+
+  const cardStyle: any = {
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+  };
 
   if (onPress) {
     return (
       <Pressable 
+        className={cn(baseClasses, shadowClasses[shadow], disabled && "opacity-60", className)}
         style={({ pressed }) => [
           cardStyle, 
-          pressed && !disabled && { opacity: 0.8 }
+          pressed && !disabled && { opacity: 0.8 },
+          style
         ]} 
         onPress={onPress}
         disabled={disabled}
@@ -57,7 +55,11 @@ export const Card = memo<CardProps>(({
   }
 
   return (
-    <View style={cardStyle} {...rest}>
+    <View 
+      className={cn(baseClasses, shadowClasses[shadow], disabled && "opacity-60", className)} 
+      style={[cardStyle, style]} 
+      {...rest}
+    >
       {children}
     </View>
   );
