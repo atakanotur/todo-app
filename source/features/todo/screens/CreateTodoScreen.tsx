@@ -7,6 +7,7 @@ import { useRouter } from 'expo-router';
 import { useCreateTodo } from '../queries/todo.queries';
 import { Button, Text, ControlledInput } from '@/source/shared/components/ui';
 import { useTheme } from '@/source/features/theme/hooks/useTheme';
+import { Screen } from '@/source/shared/components/layout';
 
 const createTodoSchema = z.object({
   title: z.string().min(1, 'Task title is required').max(50, 'Title is too long'),
@@ -45,49 +46,52 @@ export const CreateTodoScreen = () => {
   };
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      style={{ backgroundColor: colors.background }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView contentContainerClassName="p-[16px] flex-grow" keyboardShouldPersistTaps="handled">
-        <View className="mb-[20px] gap-[6px]">
-          <Text variant="displaySm" weight="bold">New Task</Text>
-          <Text variant="md" color="#8E8E93">What needs to be done?</Text>
-        </View>
+    <Screen>
+      <KeyboardAvoidingView
+        className="flex-1"
+        style={{ backgroundColor: colors.background }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 36 : 0}
+      >
+        <ScrollView contentContainerClassName="p-[16px] flex-grow" keyboardShouldPersistTaps="handled">
+          <View className="mb-[20px] gap-[6px]">
+            <Text variant="displaySm" weight="bold">New Task</Text>
+            <Text variant="md" color="#8E8E93">What needs to be done?</Text>
+          </View>
 
-        <View className="gap-[16px]">
-          <ControlledInput
-            control={control}
-            name="title"
-            label="Title"
-            placeholder="e.g., Shop List..."
-            autoCapitalize="sentences"
-            className="text-top"
+          <View className="gap-[16px]">
+            <ControlledInput
+              control={control}
+              name="title"
+              label="Title"
+              placeholder="e.g., Shop List..."
+              autoCapitalize="sentences"
+              className="text-top"
+            />
+            <ControlledInput
+              control={control}
+              name="description"
+              label="Task"
+              placeholder="e.g., Buy groceries..."
+              autoCapitalize="sentences"
+              multiline
+              numberOfLines={3}
+              className="h-[180px] text-top"
+            />
+          </View>
+
+        </ScrollView>
+
+        <View className="p-[16px] border-t" style={{ borderTopColor: colors.border, paddingBottom: Platform.OS === 'ios' ? 32 : 16 }} >
+          <Button
+            label="Create Task"
+            variant="ghost"
+            onPress={handleSubmit(onSubmit)}
+            loading={createTodo.isPending}
+            disabled={createTodo.isPending}
           />
-          <ControlledInput
-            control={control}
-            name="description"
-            label="Task"
-            placeholder="e.g., Buy groceries..."
-            autoCapitalize="sentences"
-            multiline
-            numberOfLines={3}
-            className="h-[180px] text-top"
-          />
         </View>
-
-      </ScrollView>
-
-      <View className="p-[16px] border-t" style={{ borderTopColor: colors.border, paddingBottom: Platform.OS === 'ios' ? 32 : 16 }} >
-        <Button
-          label="Create Task"
-          variant="secondary"
-          onPress={handleSubmit(onSubmit)}
-          loading={createTodo.isPending}
-          disabled={createTodo.isPending}
-        />
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </Screen>
   );
 };
