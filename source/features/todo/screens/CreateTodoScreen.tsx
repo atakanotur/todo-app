@@ -8,6 +8,7 @@ import { useCreateTodo } from '../queries/todo.queries';
 import { Button, Text, ControlledInput } from '@/source/shared/components/ui';
 import { useTheme } from '@/source/features/theme/hooks/useTheme';
 import { Screen } from '@/source/shared/components/layout';
+import { useSession } from '@/source/features/auth/queries/auth.queries';
 
 const createTodoSchema = z.object({
   title: z.string().min(1, 'Task title is required').max(50, 'Title is too long'),
@@ -20,6 +21,7 @@ export const CreateTodoScreen = () => {
   const { colors } = useTheme();
   const router = useRouter();
   const createTodo = useCreateTodo();
+  const { user } = useSession();
 
   const { control, handleSubmit } = useForm<CreateTodoFormValues>({
     resolver: zodResolver(createTodoSchema),
@@ -30,10 +32,13 @@ export const CreateTodoScreen = () => {
   });
 
   const onSubmit = (data: CreateTodoFormValues) => {
+    if (!user) return;
+
     createTodo.mutate({
       title: data.title,
       description: data.description,
       completed: false,
+      userId: user.id,
     }, {
       onSuccess: () => {
         if (router.canGoBack()) {

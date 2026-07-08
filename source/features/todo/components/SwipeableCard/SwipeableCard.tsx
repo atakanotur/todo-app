@@ -12,6 +12,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/source/features/theme/hooks/useTheme';
+import { scheduleOnRN } from 'react-native-worklets';
 
 const DELETE_THRESHOLD = -100;
 const MAX_SWIPE = -120;
@@ -47,7 +48,7 @@ export const SwipeableCard = memo(({ children, onDelete, disabled }: SwipeableCa
             const past = translateX.value < DELETE_THRESHOLD;
             if (past && !hasWarned.value) {
                 hasWarned.value = true;
-                runOnJS(warnHaptic)();
+                scheduleOnRN(warnHaptic);
             } else if (!past && hasWarned.value) {
                 hasWarned.value = false;
             }
@@ -58,7 +59,7 @@ export const SwipeableCard = memo(({ children, onDelete, disabled }: SwipeableCa
 
             if (shouldDelete) {
                 translateX.value = withSpring(MAX_SWIPE, { damping: 20 }, (finished) => {
-                    if (finished) runOnJS(commitDelete)();
+                    if (finished) scheduleOnRN(commitDelete);
                 });
             } else {
                 translateX.value = withSpring(0, { damping: 20 });
@@ -80,7 +81,7 @@ export const SwipeableCard = memo(({ children, onDelete, disabled }: SwipeableCa
         <View className="relative flex-1">
             <Animated.View
                 style={[
-                    actionStyle, 
+                    actionStyle,
                     { backgroundColor: colors.notification }
                 ]}
                 className="absolute right-0 top-0 bottom-0 items-center justify-center px-[24px] rounded-[12px]"

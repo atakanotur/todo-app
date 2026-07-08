@@ -12,6 +12,7 @@ export interface CreateTodoDTO {
   title: string
   description?: string
   completed?: boolean
+  userId: string
 }
 
 export interface UpdateTodoDTO {
