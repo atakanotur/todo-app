@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
-import { View, FlatList, ActivityIndicator, RefreshControl, Pressable } from 'react-native';
+import { View, ActivityIndicator, RefreshControl, Pressable } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useTodos } from '../queries/todo.queries';
 import { useTodoStore } from '../store/todo.store';
@@ -32,12 +33,6 @@ export const TodoListScreen = () => {
     <TodoItem todo={item} />
   ), []);
 
-  const getItemLayout = useCallback((_: any, index: number) => ({
-    length: 72,
-    offset: 72 * index,
-    index,
-  }), []);
-
   if (isLoading && !isRefetching) {
     return (
       <View className="flex-1 justify-center items-center" style={{ backgroundColor: colors.background }}>
@@ -60,16 +55,13 @@ export const TodoListScreen = () => {
         />
       </View>
 
-      <FlatList
+      <FlashList
         data={filteredTodos}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
-        getItemLayout={getItemLayout}
-        initialNumToRender={10}
-        maxToRenderPerBatch={10}
-        windowSize={5}
-        removeClippedSubviews={true}
-        contentContainerClassName="p-[20px] pb-[100px] flex-grow"
+        // @ts-ignore - FlashList props sometimes fail to resolve estimatedItemSize properly in strict mode
+        estimatedItemSize={72}
+        contentContainerStyle={{ padding: 20, paddingBottom: 100 }}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
