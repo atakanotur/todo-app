@@ -9,6 +9,7 @@ import { queryClient } from '@/source/lib/queryClient';
 import { useAuthStore } from '@/source/features/auth/store/auth.store';
 import { useAppReady } from '@/source/hooks/useAppReady';
 import { ROUTES } from '@/source/shared/constants/routes';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 function RootLayoutNav() {
     const { isReady } = useAppReady();
@@ -37,22 +38,24 @@ function RootLayoutNav() {
     }
 
     return (
-        <Stack screenOptions={{ headerShown: false }}>
-            {/* Auth grubu: login, register, onboarding */}
-            <Stack.Screen name="(auth)" />
+        <GestureHandlerRootView>
+            <Stack screenOptions={{ headerShown: false }}>
+                {/* Auth grubu: login, register, onboarding */}
+                <Stack.Screen name="(auth)" />
 
-            {/* Tab navigasyonu */}
-            <Stack.Screen name="(tabs)" />
+                {/* Tab navigasyonu */}
+                <Stack.Screen name="(tabs)" />
 
-            {/* Auth gerektiren modal/stack sayfalar */}
-            <Stack.Screen
-                name="(protected)"
-                options={{ presentation: 'modal' }}
-            />
+                {/* Auth gerektiren modal/stack sayfalar */}
+                <Stack.Screen
+                    name="(protected)"
+                    options={{ presentation: 'modal' }}
+                />
 
-            {/* 404 */}
-            <Stack.Screen name="+not-found" />
-        </Stack>
+                {/* 404 */}
+                <Stack.Screen name="+not-found" />
+            </Stack>
+        </GestureHandlerRootView>
     );
 }
 

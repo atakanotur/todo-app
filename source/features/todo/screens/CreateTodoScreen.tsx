@@ -79,9 +79,10 @@ export const CreateTodoScreen = () => {
 
       </ScrollView>
 
-      <View className="p-[16px] border-t" style={{ borderTopColor: colors.border, paddingBottom: Platform.OS === 'ios' ? 32 : 16 }}>
+      <View className="p-[16px] border-t" style={{ borderTopColor: colors.border, paddingBottom: Platform.OS === 'ios' ? 32 : 16 }} >
         <Button
           label="Create Task"
+          variant="secondary"
           onPress={handleSubmit(onSubmit)}
           loading={createTodo.isPending}
           disabled={createTodo.isPending}
