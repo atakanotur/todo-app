@@ -7,6 +7,7 @@ import Animated, {
   withSpring,
   FadeOutLeft,
   LinearTransition,
+  withTiming,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { memo } from 'react';
@@ -38,8 +39,8 @@ export const TodoItem = memo<TodoItemProps>(({ todo, onPress }) => {
     }
     if (todo.completed) {
       scale.value = withSequence(
-        withSpring(0.95, { damping: 15 }),
-        withSpring(1, { damping: 12 })
+        withTiming(0.9),
+        withTiming(1)
       );
     }
   }, [todo.completed, scale]);
@@ -81,14 +82,13 @@ export const TodoItem = memo<TodoItemProps>(({ todo, onPress }) => {
                 <Text
                   variant="md"
                   weight="semibold"
-                  className={todo.completed ? 'line-through' : ''}
-                  color={todo.completed ? '#8E8E93' : 'text'}
+                  className={todo.completed || isPending ? 'line-through' : ''}
+                  color={todo.completed || isPending ? '#8E8E93' : 'text'}
                 >
                   {todo.title}
                 </Text>
               </View>
 
-              {/* Erişilebilirlik için korunuyor — swipe bir kısayol, tek yol değil */}
               <Pressable
                 onPress={handleDelete}
                 hitSlop={8}
