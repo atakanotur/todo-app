@@ -56,6 +56,7 @@ export const TodoListScreen = () => {
       </View>
 
       <FlashList
+        className='bg-blue-500'
         data={filteredTodos}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
@@ -78,8 +79,6 @@ export const TodoListScreen = () => {
                 ? "Arama kriterlerinize uygun görev yok."
                 : "Harika! Şu an için planlanmış bir göreviniz bulunmuyor."
             }
-            actionLabel={!searchQuery ? "Yeni Görev Ekle" : undefined}
-            onAction={handleNavigateToCreate}
           />
         }
       />
