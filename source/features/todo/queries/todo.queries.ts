@@ -3,6 +3,7 @@ import { TodoAPI } from '../api/todo.api'
 import { CreateTodoDTO, UpdateTodoDTO, Todo } from '../types/todo.types'
 
 import { useTodoStore } from '../store/todo.store'
+import { be } from 'zod/v4/locales'
 
 export const todoQueryKeys = {
   all: ['todos'] as const,
@@ -18,7 +19,7 @@ export const useTodos = () => {
     queryKey: todoQueryKeys.lists(),
     queryFn: TodoAPI.getTodos,
     select: (todos) => {
-      return todos.filter((item) => {
+      const filtered = todos.filter((item) => {
         const matchesSearch = item.title
           .toLowerCase()
           .includes(searchQuery.toLowerCase())
@@ -27,11 +28,13 @@ export const useTodos = () => {
           statusFilter === 'all'
             ? true
             : statusFilter === 'completed'
-            ? item.completed
-            : !item.completed
+              ? item.completed
+              : !item.completed
 
         return matchesSearch && matchesStatus
       })
+
+      return filtered
     },
   })
 }
@@ -109,7 +112,7 @@ export const useUpdateTodo = () => {
       queryClient.invalidateQueries({
         queryKey: todoQueryKeys.detail(variables.id),
       })
-    },
+    }
   })
 }
 

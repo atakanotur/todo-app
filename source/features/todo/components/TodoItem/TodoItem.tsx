@@ -62,13 +62,9 @@ export const TodoItem = memo<TodoItemProps>(({ todo, onPress }) => {
   }, [onPress, todo.id]);
 
   return (
-    <Animated.View
-      exiting={FadeOutLeft.duration(200)}
-      layout={LinearTransition.springify().damping(18)}
-      className="mb-[12px]"
-    >
+    <View className="mb-[12px]">
       <Animated.View style={popStyle}>
-        <SwipeableCard onDelete={handleDelete} disabled={isPending}>
+        <SwipeableCard id={todo.id} onDelete={handleDelete} disabled={isPending}>
           <Card
             shadow="sm"
             className="mb-0"
@@ -103,7 +99,7 @@ export const TodoItem = memo<TodoItemProps>(({ todo, onPress }) => {
           </Card>
         </SwipeableCard>
       </Animated.View>
-    </Animated.View>
+    </View>
   );
 });
 

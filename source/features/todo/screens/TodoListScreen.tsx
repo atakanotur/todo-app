@@ -2,11 +2,12 @@ import React, { useCallback } from 'react';
 import { View, ActivityIndicator, RefreshControl, Pressable } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import { useTodos } from '../queries/todo.queries';
+import { useTodos, useCreateTodo } from '../queries/todo.queries';
 import { useTodoStore } from '../store/todo.store';
+import { useSession } from '@/source/features/auth/queries/auth.queries';
 import { TodoItem } from '../components/TodoItem';
 import { Todo } from '../types/todo.types';
-import { EmptyState, Input, Text } from '@/source/shared/components/ui';
+import { EmptyState, Input, Text, Button } from '@/source/shared/components/ui';
 import { useTheme } from '@/source/features/theme/hooks/useTheme';
 import { Ionicons } from '@expo/vector-icons';
 import { ROUTES } from '@/source/shared/constants/routes';
@@ -22,6 +23,21 @@ export const TodoListScreen = () => {
 
   const searchQuery = useTodoStore((state) => state.searchQuery);
   const setSearchQuery = useTodoStore((state) => state.setSearchQuery);
+
+  const createTodo = useCreateTodo();
+  const { user } = useSession();
+
+  const handleGenerateTestTodos = useCallback(() => {
+    if (!user) return;
+    for (let i = 0; i < 20; i++) {
+      createTodo.mutate({
+        title: `Test Görevi ${i + 1}`,
+        description: `Bu otomatik oluşturulmuş geçici bir test görevidir.`,
+        completed: false,
+        userId: user.id
+      });
+    }
+  }, [createTodo, user]);
 
   const handleNavigateToCreate = useCallback(() => {
     router.push(ROUTES.PROTECTED.CREATE_TODO as any);
@@ -44,7 +60,17 @@ export const TodoListScreen = () => {
   return (
     <Screen className="flex-1" style={{ backgroundColor: colors.background }}>
       <View className="p-[20px] pb-[8px]">
-        <Text variant="displaySm" weight="bold">Görevlerim</Text>
+        <View className="flex-row items-center justify-between">
+          <Text variant="displaySm" weight="bold">Görevlerim</Text>
+          <Button
+            variant="secondary"
+            size="sm"
+            onPress={handleGenerateTestTodos}
+            disabled={createTodo.isPending}
+            className="px-[12px] py-[6px]"
+            label='+ 20 Test'
+          />
+        </View>
 
         <Input
           placeholder="Görevlerde ara..."
@@ -78,8 +104,6 @@ export const TodoListScreen = () => {
                 ? "Arama kriterlerinize uygun görev yok."
                 : "Harika! Şu an için planlanmış bir göreviniz bulunmuyor."
             }
-            actionLabel={!searchQuery ? "Yeni Görev Ekle" : undefined}
-            onAction={handleNavigateToCreate}
           />
         }
       />
