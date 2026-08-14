@@ -1,4 +1,4 @@
-import React, { memo, useCallback } from 'react';
+import React, { memo, useCallback, useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, {
     useAnimatedStyle,
@@ -22,12 +22,19 @@ interface SwipeableCardProps {
     children: React.ReactNode;
     onDelete: () => void;
     disabled?: boolean;
+    id: string;
 }
 
-export const SwipeableCard = memo(({ children, onDelete, disabled }: SwipeableCardProps) => {
+export const SwipeableCard = memo(({ children, onDelete, disabled, id }: SwipeableCardProps) => {
     const { colors } = useTheme();
     const translateX = useSharedValue(0);
     const hasWarned = useSharedValue(false);
+
+    // Reset state when the component is recycled for a new item
+    useEffect(() => {
+        translateX.value = 0;
+        hasWarned.value = false;
+    }, [id]);
 
     const warnHaptic = useCallback(() => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

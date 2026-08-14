@@ -64,7 +64,7 @@ export const TodoItem = memo<TodoItemProps>(({ todo, onPress }) => {
   return (
     <View className="mb-[12px]">
       <Animated.View style={popStyle}>
-        <SwipeableCard onDelete={handleDelete} disabled={isPending}>
+        <SwipeableCard id={todo.id} onDelete={handleDelete} disabled={isPending}>
           <Card
             shadow="sm"
             className="mb-0"

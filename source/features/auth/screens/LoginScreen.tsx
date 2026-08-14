@@ -92,6 +92,7 @@ export const LoginScreen = () => {
 
           <View className="mt-[12px] gap-[12px]">
             <Button
+              variant='primary'
               onPress={handleSubmit(onSubmit)}
               disabled={isLoggingIn}
               loading={isLoggingIn}
